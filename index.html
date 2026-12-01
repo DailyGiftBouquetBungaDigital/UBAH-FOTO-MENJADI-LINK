@@ -20,6 +20,7 @@
       color: #ecfdf5;
     }
 
+    /* Full Screen Layout */
     #app-container {
       width: 100%;
       min-height: 100dvh;
@@ -36,19 +37,19 @@
       flex-shrink: 0;
       background: rgba(8, 18, 13, 0.92);
       backdrop-filter: blur(8px);
-      padding: 8px 14px;
+      padding: 9px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       border-bottom: 2px solid #14532d;
       z-index: 10;
     }
 
     .brand-title {
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       font-weight: 800;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.8px;
       color: #34d399;
       text-shadow: 0 0 12px rgba(52, 211, 153, 0.3);
       white-space: nowrap;
@@ -67,7 +68,7 @@
       font-weight: 700;
       color: #04130b;
       background: #10b981;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
       white-space: nowrap;
     }
@@ -76,29 +77,30 @@
     .main-stage {
       flex: 1;
       width: 100%;
+      position: relative;
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
       align-items: center;
-      padding: 12px 12px 18px;
+      padding: 12px 14px 20px;
       gap: 8px;
     }
 
     /* Bingkai Foto Proporsional (Anti Gepeng / Penyol) */
     .frame-box {
-      width: 320px;
-      height: 195px;
-      max-width: 90vw;
+      width: 340px;
+      height: 210px;
+      max-width: 88vw;
       background: rgba(11, 26, 18, 0.85);
       border: 2px dashed #22c55e;
-      border-radius: 16px;
+      border-radius: 18px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       overflow: hidden;
       cursor: pointer;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6), 0 0 20px rgba(16, 185, 129, 0.15);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65), 0 0 22px rgba(16, 185, 129, 0.16);
       transition: transform 0.2s ease, border-color 0.2s ease;
       flex-shrink: 0;
     }
@@ -124,28 +126,28 @@
 
     .placeholder-box {
       text-align: center;
-      padding: 12px;
+      padding: 14px;
       pointer-events: none;
     }
 
     .placeholder-box .icon {
-      font-size: 30px;
+      font-size: 32px;
       display: block;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
     .placeholder-box strong {
       display: block;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       color: #ecfdf5;
       margin-bottom: 3px;
     }
 
     .placeholder-box span {
       display: block;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       color: #86efac;
-      line-height: 1.3;
+      line-height: 1.35;
     }
 
     input[type="file"] {
@@ -153,7 +155,7 @@
     }
 
     .status-line {
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       font-weight: 600;
       color: #a7f3d0;
       text-align: center;
@@ -165,24 +167,27 @@
     .status-line.ok { color: #34d399; }
     .status-line.err { color: #f87171; }
 
-    /* Panel Kontrol & Link Tepat di Bawah Foto */
-    .stage-panel {
+    /* Panel Kontrol 1080p HD / 2K HD & Kolom Link Dekat Foto */
+    .top-panel {
       width: 100%;
-      max-width: 780px;
-      background: rgba(8, 20, 14, 0.9);
-      border: 1px solid #1b4b2f;
+      max-width: 860px;
+      background: rgba(8, 18, 13, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 10px 12px;
       border-radius: 14px;
-      padding: 9px 10px;
+      border: 1px solid #1b4b2f;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      align-items: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      z-index: 10;
     }
 
     .btn-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 7px;
       justify-content: center;
       align-items: center;
       width: 100%;
@@ -190,10 +195,10 @@
 
     button {
       border: 1px solid #1e462e;
-      padding: 7px 11px;
-      border-radius: 9px;
+      padding: 7px 12px;
+      border-radius: 10px;
       font-weight: 700;
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       cursor: pointer;
       background: #11261b;
       color: #d1fae5;
@@ -203,6 +208,7 @@
     button:hover:not(:disabled) {
       background: #173626;
       border-color: #34d399;
+      transform: translateY(-1px);
     }
 
     button:disabled {
@@ -229,21 +235,20 @@
 
     .link-row {
       display: flex;
-      flex-wrap: wrap;
       gap: 6px;
       width: 100%;
       align-items: center;
     }
 
     input[type="text"] {
-      flex: 1 1 200px;
-      min-width: 0;
+      flex: 1;
+      min-width: 150px;
       padding: 7px 10px;
-      border-radius: 9px;
+      border-radius: 10px;
       border: 1px solid #1e462e;
       background: #060e0a;
       color: #ecfdf5;
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       outline: none;
     }
 
@@ -255,20 +260,15 @@
       .top-bar {
         flex-wrap: wrap;
         justify-content: center;
-        padding: 7px 10px;
-        gap: 5px;
+        padding: 8px 12px;
+        gap: 6px;
       }
-      .brand-title { font-size: 0.85rem; }
-      .brand-sub { font-size: 0.72rem; }
+      .brand-title { font-size: 0.88rem; }
+      .brand-sub { font-size: 0.74rem; }
       .frame-box {
-        width: 100%;
-        max-width: 340px;
-        height: 170px;
+        height: 175px;
       }
-      button {
-        padding: 6px 9px;
-        font-size: 0.72rem;
-      }
+      .link-row { flex-wrap: wrap; }
     }
   </style>
 </head>
@@ -283,7 +283,7 @@
     <div class="max-badge">MAX 500 MB • HD</div>
   </header>
 
-  <!-- 2. MAIN STAGE DIDEKATKAN KE ATAS -->
+  <!-- 2. MAIN STAGE (FOTO + PANEL 1080p HD & LINK DI ATAS) -->
   <main class="main-stage">
     <div class="frame-box" id="frameBox" title="Klik atau seret foto ke sini">
       <div class="placeholder-box" id="placeholderBox">
@@ -295,26 +295,21 @@
       <input type="file" id="fileInput" accept="image/*" />
     </div>
 
-    <div class="status-line" id="statusLine">Siap memproses foto hingga 500 MB (awalan otomatis https://).</div>
+    <div class="status-line" id="statusLine">Siap memproses foto hingga 500 MB.</div>
 
-    <!-- Panel 1080p HD / 2K HD & Link Tepat di Bawah Foto -->
-    <section class="stage-panel" aria-label="Kontrol Resolusi dan Link">
+    <section class="top-panel" aria-label="Kontrol Resolusi dan Link">
       <div class="btn-row" id="controlRow">
         <button type="button" class="active" onclick="setRes(1920, this)">1080p HD</button>
         <button type="button" onclick="setRes(2560, this)">2K HD</button>
+
         <button type="button" onclick="openFilePicker()">📂 Pilih Foto</button>
         <button type="button" class="btn-go" onclick="processImage()">⚡ Jadi Link HD</button>
         <button type="button" id="downloadBtn" onclick="downloadImage()" disabled>⬇️ Unduh</button>
       </div>
 
       <div class="link-row">
-        <input
-          type="text"
-          id="linkInput"
-          oninput="normalizeHttpsInput()"
-          placeholder="https:// link foto muncul di sini..."
-        />
-        <button type="button" onclick="copyLink()">Salin Link</button>
+        <input type="text" id="localLink" readonly placeholder="Link pratinjau muncul di sini..." />
+        <button type="button" onclick="copyField('localLink')">Salin Link</button>
         <button type="button" id="openBtn" onclick="openLink()" disabled>🔗 Buka Foto</button>
       </div>
     </section>
@@ -331,32 +326,12 @@
   const statusLine = document.getElementById('statusLine');
   const downloadBtn = document.getElementById('downloadBtn');
   const openBtn = document.getElementById('openBtn');
-  const linkInput = document.getElementById('linkInput');
+  const localLink = document.getElementById('localLink');
 
   let selectedFile = null;
   let maxSidePx = 1920;
   let resultUrl = null;
   let resultFileName = 'foto-hd.jpg';
-
-  function ensureHttps(val) {
-    const trimmed = (val || '').trim();
-    if (!trimmed) return '';
-    if (/^https:\/\//i.test(trimmed)) return trimmed;
-    if (/^http:\/\//i.test(trimmed)) return trimmed.replace(/^http:\/\//i, 'https://');
-    if (/^blob:/i.test(trimmed)) {
-      return 'https://' + trimmed.replace(/^blob:/i, '');
-    }
-    return 'https://' + trimmed.replace(/^\/+/, '');
-  }
-
-  function normalizeHttpsInput() {
-    if (!linkInput.value.trim()) return;
-    const fixed = ensureHttps(linkInput.value);
-    if (fixed !== linkInput.value) {
-      linkInput.value = fixed;
-    }
-    openBtn.disabled = !linkInput.value.trim().startsWith('https://');
-  }
 
   function setStatus(msg, type = '') {
     statusLine.textContent = msg;
@@ -418,7 +393,7 @@
       URL.revokeObjectURL(resultUrl);
       resultUrl = null;
     }
-    linkInput.value = '';
+    localLink.value = '';
     downloadBtn.disabled = true;
     openBtn.disabled = true;
 
@@ -492,12 +467,12 @@
       previewImg.style.display = 'block';
       frameBox.classList.add('has-image');
 
-      linkInput.value = ensureHttps(resultUrl);
+      localLink.value = resultUrl;
       downloadBtn.disabled = false;
       openBtn.disabled = false;
 
       const kb = (blob.size / 1024).toFixed(1);
-      setStatus(`Selesai! HD ${outW}x${outH}px (${kb} KB) — foto tetap tampil & bisa dibuka.`, 'ok');
+      setStatus(`Selesai! HD ${outW}x${outH}px (${kb} KB) — klik "Buka Foto" atau "Unduh".`, 'ok');
     } catch (err) {
       setStatus(err.message || 'Gagal memproses gambar.', 'err');
     }
@@ -512,23 +487,16 @@
   }
 
   function openLink() {
-    if (resultUrl) {
-      window.open(resultUrl, '_blank', 'noopener,noreferrer');
-      return;
-    }
-    const val = ensureHttps(linkInput.value);
-    if (val.startsWith('https://')) {
-      window.open(val, '_blank', 'noopener,noreferrer');
-    }
+    if (!resultUrl) return;
+    window.open(resultUrl, '_blank', 'noopener,noreferrer');
   }
 
-  function copyLink() {
-    if (!linkInput.value.trim()) return;
-    const fixed = ensureHttps(linkInput.value);
-    linkInput.value = fixed;
-    linkInput.select();
-    navigator.clipboard?.writeText(fixed).catch(() => document.execCommand('copy'));
-    setStatus('Link berawalan https:// berhasil disalin!', 'ok');
+  function copyField(id) {
+    const el = document.getElementById(id);
+    if (!el || !el.value) return;
+    el.select();
+    navigator.clipboard?.writeText(el.value).catch(() => document.execCommand('copy'));
+    setStatus('Link berhasil disalin!', 'ok');
   }
 </script>
 
