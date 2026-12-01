@@ -305,8 +305,8 @@
       <button type="button" class="active" onclick="setRes(1920, this)">1080p HD</button>
       <button type="button" onclick="setRes(2560, this)">2K HD</button>
 
-      <button type="button" onclick="fileInput.click()">📂 Pilih Foto</button>
-      <button type="button" class="btn-go" onclick="processImage()">⚡ Jadi Link HD</button>
+      <button type="button" id="pickBtn" onclick="openFilePicker()">📂 Pilih Foto</button>
+      <button type="button" class="btn-go" id="processBtn" onclick="processImage()">⚡ Jadi Link HD</button>
       <button type="button" id="downloadBtn" onclick="downloadImage()" disabled>⬇️ Unduh</button>
     </div>
 
@@ -347,6 +347,10 @@
     statusLine.className = 'status-line ' + type;
   }
 
+  function openFilePicker() {
+    fileInput.click();
+  }
+
   function setRes(px, btn) {
     document.querySelectorAll('#controlRow button').forEach(b => {
       if (b.textContent === '1080p HD' || b.textContent === '2K HD') {
@@ -357,7 +361,7 @@
     maxSidePx = px;
   }
 
-  frameBox.addEventListener('click', () => fileInput.click());
+  frameBox.addEventListener('click', openFilePicker);
 
   frameBox.addEventListener('dragover', (e) => {
     e.preventDefault();
@@ -379,8 +383,19 @@
   fileInput.addEventListener('change', (e) => {
     if (e.target.files.length > 0) {
       onFilePicked(e.target.files[0]);
+      e.target.value = '';
     }
   });
+
+  function resetResultState() {
+    if (resultUrl) {
+      URL.revokeObjectURL(resultUrl);
+      resultUrl = null;
+    }
+    localLink.value = '';
+    githubLink.value = '';
+    downloadBtn.disabled = true;
+  }
 
   function onFilePicked(file) {
     if (!file.type.startsWith('image/')) {
@@ -391,7 +406,16 @@
       setStatus('Ukuran file melebihi batas maksimal 500 MB.', 'err');
       return;
     }
+
+    resetResultState();
     selectedFile = file;
+
+    const previewTempUrl = URL.createObjectURL(file);
+    placeholderBox.style.display = 'none';
+    previewImg.src = previewTempUrl;
+    previewImg.style.display = 'block';
+    frameBox.classList.add('has-image');
+
     const mb = (file.size / (1024 * 1024)).toFixed(2);
     setStatus(`Terpilih: ${file.name} (${mb} MB) — klik "Jadi Link HD".`, 'ok');
   }
@@ -432,8 +456,8 @@
 
       URL.revokeObjectURL(tempUrl);
 
-      const blob = await new Promise((resolve) =>
-        canvas.toBlob(resolve, 'image/jpeg', 0.92)
+      const blob = await new Promise((resolve, reject) =>
+        canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Gagal membuat file hasil.'))), 'image/jpeg', 0.92)
       );
 
       if (resultUrl) {
