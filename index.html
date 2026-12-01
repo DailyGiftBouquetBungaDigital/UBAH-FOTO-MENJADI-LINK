@@ -21,7 +21,6 @@
       color: #ecfdf5;
     }
 
-    /* Full Screen Locked Layout (100vw x 100vh) */
     #app-container {
       width: 100vw;
       height: 100vh;
@@ -33,7 +32,6 @@
       background: radial-gradient(circle at center, #103622 0%, #091a11 55%, #040806 100%);
     }
 
-    /* --- TOP BAR --- */
     .top-bar {
       width: 100%;
       flex-shrink: 0;
@@ -75,7 +73,6 @@
       white-space: nowrap;
     }
 
-    /* --- MAIN FULL-SCREEN STAGE --- */
     .main-stage {
       flex: 1;
       width: 100%;
@@ -90,12 +87,11 @@
       overflow-y: auto;
     }
 
-    /* Bingkai Foto Proporsional (Anti Gepeng / Penyol) */
     .frame-box {
       width: 340px;
-      height: 220px;
+      height: 210px;
       max-width: 82vw;
-      max-height: 34vh;
+      max-height: 32vh;
       background: rgba(11, 26, 18, 0.85);
       border: 2px dashed #22c55e;
       border-radius: 18px;
@@ -164,7 +160,7 @@
       font-weight: 600;
       color: #a7f3d0;
       text-align: center;
-      max-width: 820px;
+      max-width: 880px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -173,7 +169,6 @@
     .status-line.ok { color: #34d399; }
     .status-line.err { color: #f87171; }
 
-    /* Panel Kontrol & Link Tepat di Bawah Foto */
     .stage-panel {
       width: 100%;
       max-width: 980px;
@@ -250,9 +245,10 @@
       align-items: center;
     }
 
-    input[type="text"] {
+    input[type="text"],
+    input[type="password"] {
       flex: 1;
-      min-width: 160px;
+      min-width: 150px;
       padding: 7px 10px;
       border-radius: 10px;
       border: 1px solid #1e462e;
@@ -262,19 +258,11 @@
       outline: none;
     }
 
-    input[type="text"]:focus {
+    input[type="text"]:focus,
+    input[type="password"]:focus {
       border-color: #34d399;
     }
 
-    input[type="text"].link-valid {
-      border-color: #10b981;
-    }
-
-    input[type="text"].link-invalid {
-      border-color: #f87171;
-    }
-
-    /* --- BOTTOM FOOTER --- */
     .bottom-bar {
       width: 100%;
       flex-shrink: 0;
@@ -306,14 +294,12 @@
 
 <div id="app-container">
 
-  <!-- 1. TOP BAR -->
   <header class="top-bar">
     <div class="brand-title">UBAH POTO JADI LINK</div>
     <div class="brand-sub">by @itsramor ( DailyGift)</div>
     <div class="max-badge">MAX 500 MB • HD</div>
   </header>
 
-  <!-- 2. FULL SCREEN MAIN STAGE -->
   <main class="main-stage">
     <div class="frame-box" id="frameBox" title="Klik atau seret foto ke sini">
       <div class="placeholder-box" id="placeholderBox">
@@ -325,10 +311,9 @@
       <input type="file" id="fileInput" accept="image/*" />
     </div>
 
-    <div class="status-line" id="statusLine">Wajib awalan https:// &amp; akhiran .jpg / .png / .webp agar diterima web DailyGift.</div>
+    <div class="status-line" id="statusLine">Endpoint: https://api.imgbb.com/1/upload — konfirmasi email ImgBB dulu bila API key belum muncul.</div>
 
-    <!-- Panel Resolusi, Format, Aksi & Link Dekat Foto -->
-    <section class="stage-panel" aria-label="Pengaturan Resolusi, Format dan Link">
+    <section class="stage-panel" aria-label="Pengaturan Resolusi, Format dan Upload Link">
       <div class="btn-row" id="controlRow">
         <button type="button" class="res-btn active" onclick="setRes(1920, this)">1080p HD</button>
         <button type="button" class="res-btn" onclick="setRes(2560, this)">2K HD</button>
@@ -342,131 +327,54 @@
         <span class="group-divider"></span>
 
         <button type="button" id="pickBtn" onclick="openFilePicker()">📂 Pilih Foto</button>
-        <button type="button" class="btn-go" id="processBtn" onclick="processImage()">⚡ Jadi Link HD</button>
+        <button type="button" class="btn-go" id="processBtn" onclick="processAndUpload()">⚡ Upload &amp; Jadi Link</button>
         <button type="button" id="downloadBtn" onclick="downloadImage()" disabled>⬇️ Unduh</button>
       </div>
 
       <div class="link-row">
         <input
-          type="text"
-          id="basePrefix"
-          value="https://cdn.phototourl.com/anon/"
-          oninput="refreshLinks()"
-          placeholder="Base URL https://..."
+          type="password"
+          id="imgbbKey"
+          placeholder="Tempel API Key ImgBB (bukan URL /1/upload)..."
         />
         <input
           type="text"
-          id="finalLink"
-          oninput="validateInput('finalLink')"
-          placeholder="https://.../2026-12-01-....jpg (.jpg/.png/.webp)"
+          id="liveLink"
+          readonly
+          placeholder="Link https:// hasil upload muncul di sini..."
         />
-        <button type="button" onclick="copyField('finalLink')">Salin Link</button>
-        <button type="button" onclick="openField('finalLink')">🔗 Cek Link</button>
+        <button type="button" onclick="copyField('liveLink')">Salin Link</button>
+        <button type="button" id="openBtn" onclick="openLiveLink()" disabled>🔗 Buka Link</button>
       </div>
     </section>
   </main>
 
-  <!-- 3. BOTTOM FOOTER -->
   <footer class="bottom-bar">
-    DailyGift • Unduh file hasil lalu host/upload file-nya ke URL tujuan agar link <strong>https://...(.jpg/.png/.webp)</strong> tidak 404.
+    DailyGift • Endpoint aktif: <strong>https://api.imgbb.com/1/upload</strong> (maksimal ukuran upload API ImgBB 32 MB).
   </footer>
 
 </div>
 
 <script>
-  const MAX_BYTES = 500 * 1024 * 1024; // 500 MB
+  const IMGBB_UPLOAD_ENDPOINT = 'https://api.imgbb.com/1/upload';
+  const MAX_BYTES = 500 * 1024 * 1024;
+
   const frameBox = document.getElementById('frameBox');
   const fileInput = document.getElementById('fileInput');
   const placeholderBox = document.getElementById('placeholderBox');
   const previewImg = document.getElementById('previewImg');
   const statusLine = document.getElementById('statusLine');
   const downloadBtn = document.getElementById('downloadBtn');
-  const basePrefix = document.getElementById('basePrefix');
-  const finalLink = document.getElementById('finalLink');
+  const openBtn = document.getElementById('openBtn');
+  const imgbbKey = document.getElementById('imgbbKey');
+  const liveLink = document.getElementById('liveLink');
 
   let selectedFile = null;
   let maxSidePx = 1920;
   let outputMime = 'image/jpeg';
   let outputExt = 'jpg';
-  let resultUrl = null;
-  let resultFileName = '2026-12-01-foto.jpg';
-
-  function enforceHttpsAndExt(rawUrl, preferredExt) {
-    let val = (rawUrl || '').trim();
-    if (!val) return '';
-
-    if (/^http:\/\//i.test(val)) {
-      val = val.replace(/^http:\/\//i, 'https://');
-    } else if (!/^https:\/\//i.test(val)) {
-      val = 'https://' + val.replace(/^\/+/, '');
-    }
-
-    // Pisahkan query/hash bila ada, lalu pastikan berakhiran .jpg, .png, atau .webp
-    const cleanPart = val.split(/[?#]/)[0];
-    if (!/\.(jpg|jpeg|png|webp)$/i.test(cleanPart)) {
-      const extToUse = (preferredExt || outputExt || 'jpg').toLowerCase();
-      val = cleanPart.replace(/\.[^/.]+$/, '') + '.' + extToUse;
-    } else if (/\.jpeg$/i.test(cleanPart)) {
-      val = cleanPart.replace(/\.jpeg$/i, '.jpg');
-    }
-
-    return val;
-  }
-
-  function isValidDailyGiftLink(urlStr) {
-    const u = (urlStr || '').trim();
-    return /^https:\/\/[^\s]+\.(jpg|png|webp)(\?[^\s#]*)?(#[^\s]*)?$/i.test(u);
-  }
-
-  function validateInput(id) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    if (!el.value.trim()) {
-      el.classList.remove('link-valid', 'link-invalid');
-      return;
-    }
-    const fixed = enforceHttpsAndExt(el.value, outputExt);
-    if (fixed !== el.value) el.value = fixed;
-
-    if (isValidDailyGiftLink(el.value)) {
-      el.classList.add('link-valid');
-      el.classList.remove('link-invalid');
-    } else {
-      el.classList.add('link-invalid');
-      el.classList.remove('link-valid');
-    }
-  }
-
-  function makeCdnFileName(ext) {
-    const now = new Date();
-    const yyyy = now.getFullYear();
-    const mm = String(now.getMonth() + 1).padStart(2, '0');
-    const dd = String(now.getDate()).padStart(2, '0');
-    const uuid = (crypto && crypto.randomUUID)
-      ? crypto.randomUUID()
-      : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}`;
-    return `${yyyy}-${mm}-${dd}-${uuid}.${ext}`;
-  }
-
-  function refreshLinks() {
-    if (!selectedFile && !resultUrl) {
-      validateInput('finalLink');
-      return;
-    }
-    const currentBaseRaw = (basePrefix.value || 'https://cdn.phototourl.com/anon/').trim();
-    let cleanBase = currentBaseRaw;
-    if (/^http:\/\//i.test(cleanBase)) {
-      cleanBase = cleanBase.replace(/^http:\/\//i, 'https://');
-    } else if (!/^https:\/\//i.test(cleanBase)) {
-      cleanBase = 'https://' + cleanBase.replace(/^\/+/, '');
-    }
-    if (!cleanBase.endsWith('/')) cleanBase += '/';
-
-    const baseName = resultFileName.replace(/\.[^/.]+$/, '');
-    resultFileName = `${baseName}.${outputExt}`;
-    finalLink.value = enforceHttpsAndExt(`${cleanBase}${resultFileName}`, outputExt);
-    validateInput('finalLink');
-  }
+  let localBlobUrl = null;
+  let resultFileName = 'foto-hd.jpg';
 
   function setStatus(msg, type = '') {
     statusLine.textContent = msg;
@@ -489,7 +397,7 @@
     outputMime = mime;
     outputExt = ext;
     if (selectedFile) {
-      setStatus(`Format diubah ke .${ext} — klik "Jadi Link HD" untuk memperbarui.`, '');
+      setStatus(`Format diubah ke .${ext} — klik "Upload & Jadi Link".`, '');
     }
   }
 
@@ -519,14 +427,14 @@
     }
   });
 
-  function resetResultState() {
-    if (resultUrl) {
-      URL.revokeObjectURL(resultUrl);
-      resultUrl = null;
+  function resetResult() {
+    if (localBlobUrl) {
+      URL.revokeObjectURL(localBlobUrl);
+      localBlobUrl = null;
     }
-    finalLink.value = '';
-    finalLink.classList.remove('link-valid', 'link-invalid');
+    liveLink.value = '';
     downloadBtn.disabled = true;
+    openBtn.disabled = true;
   }
 
   function onFilePicked(file) {
@@ -539,26 +447,49 @@
       return;
     }
 
-    resetResultState();
+    resetResult();
     selectedFile = file;
 
-    const previewTempUrl = URL.createObjectURL(file);
+    const tempUrl = URL.createObjectURL(file);
     placeholderBox.style.display = 'none';
-    previewImg.src = previewTempUrl;
+    previewImg.src = tempUrl;
     previewImg.style.display = 'block';
     frameBox.classList.add('has-image');
 
     const mb = (file.size / (1024 * 1024)).toFixed(2);
-    setStatus(`Terpilih: ${file.name} (${mb} MB) — klik "Jadi Link HD".`, 'ok');
+    setStatus(`Terpilih: ${file.name} (${mb} MB) — klik "Upload & Jadi Link".`, 'ok');
   }
 
-  async function processImage() {
+  function blobToBase64Data(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = String(reader.result || '');
+        const commaIdx = res.indexOf(',');
+        resolve(commaIdx >= 0 ? res.slice(commaIdx + 1) : res);
+      };
+      reader.onerror = () => reject(new Error('Gagal membaca data gambar untuk upload.'));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function processAndUpload() {
     if (!selectedFile) {
       setStatus('Pilih foto terlebih dahulu!', 'err');
       return;
     }
 
-    setStatus(`Memproses foto ke .${outputExt} HD...`, '');
+    let apiKey = imgbbKey.value.trim();
+    if (/^https?:\/\//i.test(apiKey)) {
+      setStatus('Itu URL endpoint API, bukan API Key. Masukkan API Key akun ImgBB yang sudah dikonfirmasi.', 'err');
+      return;
+    }
+    if (!apiKey) {
+      setStatus('API Key masih kosong. Konfirmasi email akun ImgBB dulu agar API Key muncul.', 'err');
+      return;
+    }
+
+    setStatus('Memproses gambar & meng-upload ke ImgBB...', '');
 
     try {
       const tempUrl = URL.createObjectURL(selectedFile);
@@ -591,78 +522,81 @@
       const quality = outputMime === 'image/png' ? undefined : 0.92;
       const blob = await new Promise((resolve, reject) =>
         canvas.toBlob(
-          (b) => (b ? resolve(b) : reject(new Error('Gagal membuat file hasil.'))),
+          (b) => (b ? resolve(b) : reject(new Error('Gagal membuat file gambar hasil.'))),
           outputMime,
           quality
         )
       );
 
-      if (resultUrl) {
-        URL.revokeObjectURL(resultUrl);
-      }
+      if (localBlobUrl) URL.revokeObjectURL(localBlobUrl);
+      localBlobUrl = URL.createObjectURL(blob);
 
-      resultUrl = URL.createObjectURL(blob);
-      resultFileName = makeCdnFileName(outputExt);
-
-      placeholderBox.style.display = 'none';
-      previewImg.src = resultUrl;
-      previewImg.style.display = 'block';
-      frameBox.classList.add('has-image');
-
-      refreshLinks();
+      const cleanBase = selectedFile.name
+        .replace(/\.[^/.]+$/, '')
+        .replace(/[^a-zA-Z0-9-_]/g, '-')
+        .toLowerCase();
+      resultFileName = `${cleanBase || 'foto'}-hd.${outputExt}`;
       downloadBtn.disabled = false;
 
-      const kb = (blob.size / 1024).toFixed(1);
-      setStatus(`Selesai! ${outW}x${outH}px (${kb} KB) • Unduh & host file ${resultFileName} agar bisa dibuka di web.`, 'ok');
+      const base64Image = await blobToBase64Data(blob);
+      const formData = new URLSearchParams();
+      formData.append('key', apiKey);
+      formData.append('image', base64Image);
+      formData.append('name', resultFileName.replace(/\.[^/.]+$/, ''));
+
+      const resp = await fetch(IMGBB_UPLOAD_ENDPOINT, {
+        method: 'POST',
+        body: formData
+      });
+
+      const data = await resp.json();
+      if (!resp.ok || !data || !data.success || !data.data) {
+        throw new Error((data && data.error && data.error.message) || 'Upload ke ImgBB gagal.');
+      }
+
+      const rawDirect = data.data.image && data.data.image.url ? data.data.image.url : data.data.url;
+      const httpsUrl = String(rawDirect || '').replace(/^http:\/\//i, 'https://');
+
+      if (!httpsUrl.startsWith('https://')) {
+        throw new Error('ImgBB tidak mengembalikan link https:// yang valid.');
+      }
+
+      liveLink.value = httpsUrl;
+      openBtn.disabled = false;
+      setStatus(`Berhasil di-upload (${outW}x${outH}px)! Link siap disalin & dibuka.`, 'ok');
     } catch (err) {
-      setStatus(err.message || 'Gagal memproses gambar.', 'err');
+      liveLink.value = '';
+      openBtn.disabled = true;
+      setStatus(err.message || 'Gagal meng-upload gambar.', 'err');
     }
   }
 
   function downloadImage() {
-    if (!resultUrl) return;
+    if (!localBlobUrl) return;
     const a = document.createElement('a');
-    a.href = resultUrl;
+    a.href = localBlobUrl;
     a.download = resultFileName;
     a.click();
   }
 
   function copyField(id) {
     const el = document.getElementById(id);
-    if (!el || !el.value.trim()) {
-      setStatus('Belum ada link untuk disalin.', 'err');
+    if (!el || !el.value) {
+      setStatus('Belum ada link hasil upload untuk disalin.', 'err');
       return;
     }
-    const fixedUrl = enforceHttpsAndExt(el.value, outputExt);
-    el.value = fixedUrl;
-    validateInput(id);
-
-    if (!isValidDailyGiftLink(fixedUrl)) {
-      setStatus('Link harus diawali https:// dan berakhiran .jpg, .png, atau .webp!', 'err');
-      return;
-    }
-
     el.select();
-    navigator.clipboard?.writeText(fixedUrl).catch(() => document.execCommand('copy'));
-    setStatus(`Link valid disalin: ${fixedUrl}`, 'ok');
+    navigator.clipboard?.writeText(el.value).catch(() => document.execCommand('copy'));
+    setStatus('Link berhasil disalin!', 'ok');
   }
 
-  function openField(id) {
-    const el = document.getElementById(id);
-    if (!el || !el.value.trim()) {
-      setStatus('Belum ada link untuk dicek.', 'err');
+  function openLiveLink() {
+    const url = liveLink.value.trim();
+    if (!url.startsWith('https://')) {
+      setStatus('Link belum tersedia.', 'err');
       return;
     }
-    const fixedUrl = enforceHttpsAndExt(el.value, outputExt);
-    el.value = fixedUrl;
-    validateInput(id);
-
-    if (!isValidDailyGiftLink(fixedUrl)) {
-      setStatus('Format link belum valid (wajib https:// dan .jpg / .png / .webp).', 'err');
-      return;
-    }
-
-    window.open(fixedUrl, '_blank', 'noopener,noreferrer');
+    window.open(url, '_blank', 'noopener,noreferrer');
   }
 </script>
 
