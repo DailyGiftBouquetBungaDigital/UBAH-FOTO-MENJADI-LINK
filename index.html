@@ -164,7 +164,7 @@
       font-weight: 600;
       color: #a7f3d0;
       text-align: center;
-      max-width: 720px;
+      max-width: 760px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -176,7 +176,7 @@
     /* Panel Kontrol & Link Tepat di Bawah Foto */
     .stage-panel {
       width: 100%;
-      max-width: 900px;
+      max-width: 920px;
       background: rgba(8, 20, 14, 0.88);
       border: 1px solid #1b4b2f;
       border-radius: 14px;
@@ -252,7 +252,7 @@
 
     input[type="text"] {
       flex: 1;
-      min-width: 150px;
+      min-width: 160px;
       padding: 7px 10px;
       border-radius: 10px;
       border: 1px solid #1e462e;
@@ -317,7 +317,7 @@
       <input type="file" id="fileInput" accept="image/*" />
     </div>
 
-    <div class="status-line" id="statusLine">Siap memproses foto hingga 500 MB.</div>
+    <div class="status-line" id="statusLine">Siap memproses foto hingga 500 MB (output wajib https://).</div>
 
     <!-- Panel Resolusi, Format, Aksi & Link Dekat Foto -->
     <section class="stage-panel" aria-label="Pengaturan Resolusi, Format dan Link">
@@ -341,12 +341,21 @@
       <div class="link-row">
         <input
           type="text"
-          id="githubBase"
-          placeholder="Base URL GitHub (opsional): https://itsramor.github.io/dailygift/assets/"
+          id="cdnBase"
+          value="https://cdn.phototourl.com/anon/"
+          placeholder="Base CDN (https://...): https://cdn.phototourl.com/anon/"
         />
-        <input type="text" id="localLink" readonly placeholder="Link pratinjau muncul di sini..." />
-        <button type="button" onclick="copyField('localLink')">Salin Link</button>
-        <input type="text" id="githubLink" readonly placeholder="Link GitHub (.jpg/.png/.webp) muncul di sini..." />
+        <input
+          type="text"
+          id="cdnLink"
+          placeholder="https://cdn.phototourl.com/anon/2026-12-01-....jpg"
+        />
+        <button type="button" onclick="copyField('cdnLink')">Salin Link</button>
+        <input
+          type="text"
+          id="githubLink"
+          placeholder="https://itsramor.github.io/<repo>/assets/..."
+        />
         <button type="button" onclick="copyField('githubLink')">Salin GitHub</button>
       </div>
     </section>
@@ -354,7 +363,7 @@
 
   <!-- 3. BOTTOM FOOTER -->
   <footer class="bottom-bar">
-    DailyGift • Pilih resolusi &amp; format (JPG / PNG / WEBP), lalu klik "Jadi Link HD".
+    DailyGift • Semua link otomatis berawalan <strong>https://</strong> &amp; berekstensi <strong>.jpg / .png / .webp</strong>.
   </footer>
 
 </div>
@@ -367,8 +376,8 @@
   const previewImg = document.getElementById('previewImg');
   const statusLine = document.getElementById('statusLine');
   const downloadBtn = document.getElementById('downloadBtn');
-  const githubBase = document.getElementById('githubBase');
-  const localLink = document.getElementById('localLink');
+  const cdnBase = document.getElementById('cdnBase');
+  const cdnLink = document.getElementById('cdnLink');
   const githubLink = document.getElementById('githubLink');
 
   let selectedFile = null;
@@ -376,7 +385,26 @@
   let outputMime = 'image/jpeg';
   let outputExt = 'jpg';
   let resultUrl = null;
-  let resultFileName = 'foto-hd.jpg';
+  let resultFileName = '2026-12-01-foto.jpg';
+
+  function ensureHttps(urlStr) {
+    const trimmed = (urlStr || '').trim();
+    if (!trimmed) return '';
+    if (/^https:\/\//i.test(trimmed)) return trimmed;
+    if (/^http:\/\//i.test(trimmed)) return trimmed.replace(/^http:\/\//i, 'https://');
+    return 'https://' + trimmed.replace(/^\/+/, '');
+  }
+
+  function makeCdnFileName(ext) {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const uuid = (crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}`;
+    return `${yyyy}-${mm}-${dd}-${uuid}.${ext}`;
+  }
 
   function setStatus(msg, type = '') {
     statusLine.textContent = msg;
@@ -399,7 +427,7 @@
     outputMime = mime;
     outputExt = ext;
     if (selectedFile) {
-      setStatus(`Format diubah ke ${ext.toUpperCase()} — klik "Jadi Link HD" untuk memperbarui.`, '');
+      setStatus(`Format diubah ke .${ext} — klik "Jadi Link HD" untuk memperbarui.`, '');
     }
   }
 
@@ -434,7 +462,7 @@
       URL.revokeObjectURL(resultUrl);
       resultUrl = null;
     }
-    localLink.value = '';
+    cdnLink.value = '';
     githubLink.value = '';
     downloadBtn.disabled = true;
   }
@@ -468,7 +496,7 @@
       return;
     }
 
-    setStatus(`Memproses foto ke ${outputExt.toUpperCase()} HD...`, '');
+    setStatus(`Memproses foto ke .${outputExt} HD...`, '');
 
     try {
       const tempUrl = URL.createObjectURL(selectedFile);
@@ -512,27 +540,23 @@
       }
 
       resultUrl = URL.createObjectURL(blob);
-      const clean = selectedFile.name
-        .replace(/\.[^/.]+$/, '')
-        .replace(/[^a-zA-Z0-9-_]/g, '-')
-        .toLowerCase();
-      resultFileName = `${clean || 'foto'}-hd.${outputExt}`;
+      resultFileName = makeCdnFileName(outputExt);
 
       placeholderBox.style.display = 'none';
       previewImg.src = resultUrl;
       previewImg.style.display = 'block';
       frameBox.classList.add('has-image');
 
-      localLink.value = resultUrl;
-      const base = githubBase.value.trim();
-      githubLink.value = base
-        ? `${base.endsWith('/') ? base : base + '/'}${resultFileName}`
-        : `https://itsramor.github.io/<nama-repo>/assets/${resultFileName}`;
+      const cleanBase = ensureHttps(cdnBase.value || 'https://cdn.phototourl.com/anon/');
+      const normalizedBase = cleanBase.endsWith('/') ? cleanBase : cleanBase + '/';
+
+      cdnLink.value = ensureHttps(`${normalizedBase}${resultFileName}`);
+      githubLink.value = ensureHttps(`https://itsramor.github.io/dailygift/assets/${resultFileName}`);
 
       downloadBtn.disabled = false;
 
       const kb = (blob.size / 1024).toFixed(1);
-      setStatus(`Selesai! ${outputExt.toUpperCase()} HD ${outW}x${outH}px (${kb} KB).`, 'ok');
+      setStatus(`Selesai! ${outW}x${outH}px (${kb} KB) • ${resultFileName}`, 'ok');
     } catch (err) {
       setStatus(err.message || 'Gagal memproses gambar.', 'err');
     }
@@ -549,9 +573,11 @@
   function copyField(id) {
     const el = document.getElementById(id);
     if (!el.value) return;
+    const fixedUrl = ensureHttps(el.value);
+    el.value = fixedUrl;
     el.select();
-    navigator.clipboard?.writeText(el.value).catch(() => document.execCommand('copy'));
-    setStatus('Link berhasil disalin!', 'ok');
+    navigator.clipboard?.writeText(fixedUrl).catch(() => document.execCommand('copy'));
+    setStatus(`Disalin (https://): ${fixedUrl}`, 'ok');
   }
 </script>
 
