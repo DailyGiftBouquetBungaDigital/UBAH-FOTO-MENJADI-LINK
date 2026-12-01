@@ -85,16 +85,17 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 16px;
-      overflow: hidden;
+      padding: 12px 16px;
+      gap: 10px;
+      overflow-y: auto;
     }
 
     /* Bingkai Foto Proporsional (Anti Gepeng / Penyol) */
     .frame-box {
       width: 340px;
-      height: 280px;
+      height: 230px;
       max-width: 82vw;
-      max-height: 48vh;
+      max-height: 36vh;
       background: rgba(11, 26, 18, 0.85);
       border: 2px dashed #22c55e;
       border-radius: 18px;
@@ -106,6 +107,7 @@
       cursor: pointer;
       box-shadow: 0 14px 35px rgba(0, 0, 0, 0.65), 0 0 24px rgba(16, 185, 129, 0.16);
       transition: transform 0.2s ease, border-color 0.2s ease;
+      flex-shrink: 0;
     }
 
     .frame-box:hover,
@@ -134,9 +136,9 @@
     }
 
     .placeholder-box .icon {
-      font-size: 36px;
+      font-size: 34px;
       display: block;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .placeholder-box strong {
@@ -158,12 +160,11 @@
     }
 
     .status-line {
-      margin-top: 10px;
       font-size: 0.8rem;
       font-weight: 600;
       color: #a7f3d0;
       text-align: center;
-      max-width: 680px;
+      max-width: 720px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -172,19 +173,18 @@
     .status-line.ok { color: #34d399; }
     .status-line.err { color: #f87171; }
 
-    /* --- BOTTOM CONTROLS BAR --- */
-    .bottom-bar {
+    /* Panel Kontrol & Link Tepat di Bawah Foto */
+    .stage-panel {
       width: 100%;
-      flex-shrink: 0;
-      background: rgba(8, 18, 13, 0.94);
-      backdrop-filter: blur(8px);
-      padding: 10px 16px;
+      max-width: 880px;
+      background: rgba(8, 20, 14, 0.88);
+      border: 1px solid #1b4b2f;
+      border-radius: 14px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      align-items: center;
-      border-top: 2px solid #14532d;
-      z-index: 10;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
 
     .btn-row {
@@ -194,15 +194,14 @@
       justify-content: center;
       align-items: center;
       width: 100%;
-      max-width: 920px;
     }
 
     button {
       border: 1px solid #1e462e;
-      padding: 8px 14px;
+      padding: 7px 13px;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       cursor: pointer;
       background: #11261b;
       color: #d1fae5;
@@ -241,13 +240,12 @@
       display: flex;
       gap: 6px;
       width: 100%;
-      max-width: 920px;
       align-items: center;
     }
 
     input[type="text"] {
       flex: 1;
-      min-width: 160px;
+      min-width: 150px;
       padding: 7px 10px;
       border-radius: 10px;
       border: 1px solid #1e462e;
@@ -259,6 +257,20 @@
 
     input[type="text"]:focus {
       border-color: #34d399;
+    }
+
+    /* --- BOTTOM FOOTER --- */
+    .bottom-bar {
+      width: 100%;
+      flex-shrink: 0;
+      background: rgba(8, 18, 13, 0.94);
+      backdrop-filter: blur(8px);
+      padding: 7px 16px;
+      text-align: center;
+      font-size: 0.74rem;
+      color: #86efac;
+      border-top: 2px solid #14532d;
+      z-index: 10;
     }
 
     @media (max-width: 640px) {
@@ -296,31 +308,37 @@
       <img id="previewImg" alt="Pratinjau Foto HD" />
       <input type="file" id="fileInput" accept="image/*" />
     </div>
+
     <div class="status-line" id="statusLine">Siap memproses foto hingga 500 MB.</div>
+
+    <!-- Panel Resolusi, Aksi & Link Dekat Foto -->
+    <section class="stage-panel" aria-label="Pengaturan Resolusi dan Link">
+      <div class="btn-row" id="controlRow">
+        <button type="button" class="active" onclick="setRes(1920, this)">1080p HD</button>
+        <button type="button" onclick="setRes(2560, this)">2K HD</button>
+
+        <button type="button" id="pickBtn" onclick="openFilePicker()">📂 Pilih Foto</button>
+        <button type="button" class="btn-go" id="processBtn" onclick="processImage()">⚡ Jadi Link HD</button>
+        <button type="button" id="downloadBtn" onclick="downloadImage()" disabled>⬇️ Unduh</button>
+      </div>
+
+      <div class="link-row">
+        <input
+          type="text"
+          id="githubBase"
+          placeholder="Base URL GitHub (opsional): https://itsramor.github.io/dailygift/assets/"
+        />
+        <input type="text" id="localLink" readonly placeholder="Link pratinjau muncul di sini..." />
+        <button type="button" onclick="copyField('localLink')">Salin Link</button>
+        <input type="text" id="githubLink" readonly placeholder="Link GitHub muncul di sini..." />
+        <button type="button" onclick="copyField('githubLink')">Salin GitHub</button>
+      </div>
+    </section>
   </main>
 
-  <!-- 3. BOTTOM CONTROLS -->
+  <!-- 3. BOTTOM FOOTER -->
   <footer class="bottom-bar">
-    <div class="btn-row" id="controlRow">
-      <button type="button" class="active" onclick="setRes(1920, this)">1080p HD</button>
-      <button type="button" onclick="setRes(2560, this)">2K HD</button>
-
-      <button type="button" id="pickBtn" onclick="openFilePicker()">📂 Pilih Foto</button>
-      <button type="button" class="btn-go" id="processBtn" onclick="processImage()">⚡ Jadi Link HD</button>
-      <button type="button" id="downloadBtn" onclick="downloadImage()" disabled>⬇️ Unduh</button>
-    </div>
-
-    <div class="link-row">
-      <input
-        type="text"
-        id="githubBase"
-        placeholder="Base URL GitHub (opsional): https://itsramor.github.io/dailygift/assets/"
-      />
-      <input type="text" id="localLink" readonly placeholder="Link pratinjau muncul di sini..." />
-      <button type="button" onclick="copyField('localLink')">Salin Link</button>
-      <input type="text" id="githubLink" readonly placeholder="Link GitHub muncul di sini..." />
-      <button type="button" onclick="copyField('githubLink')">Salin GitHub</button>
-    </div>
+    DailyGift • Pilih resolusi 1080p HD / 2K HD lalu klik "Jadi Link HD" untuk membuat tautan.
   </footer>
 
 </div>
