@@ -89,12 +89,12 @@
       overflow: hidden;
     }
 
-    /* Bingkai Foto Lurus Simetris ke Depan (Anti Gepeng / Penyol) */
+    /* Bingkai Foto Proporsional (Anti Gepeng / Penyol) */
     .frame-box {
-      width: 310px;
-      height: 310px;
-      max-width: 78vw;
-      max-height: 46vh;
+      width: 340px;
+      height: 280px;
+      max-width: 82vw;
+      max-height: 48vh;
       background: rgba(11, 26, 18, 0.85);
       border: 2px dashed #22c55e;
       border-radius: 18px;
@@ -120,15 +120,10 @@
       background: #040906;
     }
 
-    .frame-box.ratio-1-1 { width: 310px; height: 310px; }
-    .frame-box.ratio-4-3 { width: 360px; height: 270px; }
-    .frame-box.ratio-16-9 { width: 400px; height: 225px; }
-    .frame-box.ratio-9-16 { width: 220px; height: 390px; }
-
     .frame-box img {
       width: 100%;
       height: 100%;
-      object-fit: contain; /* Rasio asli terjaga: tidak gepeng, tidak penyol, lurus ke depan */
+      object-fit: contain;
       display: none;
     }
 
@@ -195,7 +190,7 @@
     .btn-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
       justify-content: center;
       align-items: center;
       width: 100%;
@@ -204,10 +199,10 @@
 
     button {
       border: 1px solid #1e462e;
-      padding: 7px 12px;
+      padding: 8px 14px;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       cursor: pointer;
       background: #11261b;
       color: #d1fae5;
@@ -292,13 +287,13 @@
 
   <!-- 2. FULL SCREEN MAIN STAGE -->
   <main class="main-stage">
-    <div class="frame-box ratio-1-1" id="frameBox" title="Klik atau seret foto ke sini">
+    <div class="frame-box" id="frameBox" title="Klik atau seret foto ke sini">
       <div class="placeholder-box" id="placeholderBox">
         <span class="icon">🖼️</span>
         <strong>Klik / Seret Foto ke Sini</strong>
-        <span>Maksimal 500 MB • Lurus Simetris • Anti Gepeng</span>
+        <span>Maksimal 500 MB • Kualitas HD • Anti Gepeng</span>
       </div>
-      <img id="previewImg" alt="Pratinjau Foto HD Simetris" />
+      <img id="previewImg" alt="Pratinjau Foto HD" />
       <input type="file" id="fileInput" accept="image/*" />
     </div>
     <div class="status-line" id="statusLine">Siap memproses foto hingga 500 MB.</div>
@@ -306,15 +301,9 @@
 
   <!-- 3. BOTTOM CONTROLS -->
   <footer class="bottom-bar">
-    <div class="btn-row" id="ratioRow">
-      <button type="button" class="active" onclick="setRatio('1-1', this)">1:1 Simetris</button>
-      <button type="button" onclick="setRatio('4-3', this)">4:3 Lurus</button>
-      <button type="button" onclick="setRatio('16-9', this)">16:9 Lebar</button>
-      <button type="button" onclick="setRatio('9-16', this)">9:16 Tegak</button>
-
+    <div class="btn-row" id="controlRow">
       <button type="button" class="active" onclick="setRes(1920, this)">1080p HD</button>
       <button type="button" onclick="setRes(2560, this)">2K HD</button>
-      <button type="button" onclick="setRes(3840, this)">4K HD</button>
 
       <button type="button" onclick="fileInput.click()">📂 Pilih Foto</button>
       <button type="button" class="btn-go" onclick="processImage()">⚡ Jadi Link HD</button>
@@ -358,18 +347,11 @@
     statusLine.className = 'status-line ' + type;
   }
 
-  function setRatio(ratio, btn) {
-    document.querySelectorAll('#ratioRow button').forEach(b => {
-      if (b.textContent.includes(':')) b.classList.remove('active');
-    });
-    btn.classList.add('active');
-    const hasImg = frameBox.classList.contains('has-image');
-    frameBox.className = 'frame-box ratio-' + ratio + (hasImg ? ' has-image' : '');
-  }
-
   function setRes(px, btn) {
-    document.querySelectorAll('#ratioRow button').forEach(b => {
-      if (b.textContent.includes('HD')) b.classList.remove('active');
+    document.querySelectorAll('#controlRow button').forEach(b => {
+      if (b.textContent === '1080p HD' || b.textContent === '2K HD') {
+        b.classList.remove('active');
+      }
     });
     btn.classList.add('active');
     maxSidePx = px;
@@ -420,7 +402,7 @@
       return;
     }
 
-    setStatus('Memproses foto HD agar lurus simetris...', '');
+    setStatus('Memproses foto ke kualitas HD...', '');
 
     try {
       const tempUrl = URL.createObjectURL(selectedFile);
@@ -479,7 +461,7 @@
       downloadBtn.disabled = false;
 
       const kb = (blob.size / 1024).toFixed(1);
-      setStatus(`Selesai! HD ${outW}x${outH}px (${kb} KB) • Lurus & Simetris.`, 'ok');
+      setStatus(`Selesai! HD ${outW}x${outH}px (${kb} KB).`, 'ok');
     } catch (err) {
       setStatus(err.message || 'Gagal memproses gambar.', 'err');
     }
