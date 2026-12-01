@@ -93,9 +93,9 @@
     /* Bingkai Foto Proporsional (Anti Gepeng / Penyol) */
     .frame-box {
       width: 340px;
-      height: 230px;
+      height: 220px;
       max-width: 82vw;
-      max-height: 36vh;
+      max-height: 34vh;
       background: rgba(11, 26, 18, 0.85);
       border: 2px dashed #22c55e;
       border-radius: 18px;
@@ -176,7 +176,7 @@
     /* Panel Kontrol & Link Tepat di Bawah Foto */
     .stage-panel {
       width: 100%;
-      max-width: 880px;
+      max-width: 900px;
       background: rgba(8, 20, 14, 0.88);
       border: 1px solid #1b4b2f;
       border-radius: 14px;
@@ -190,18 +190,25 @@
     .btn-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       justify-content: center;
       align-items: center;
       width: 100%;
     }
 
+    .group-divider {
+      width: 1px;
+      height: 20px;
+      background: #1e462e;
+      margin: 0 2px;
+    }
+
     button {
       border: 1px solid #1e462e;
-      padding: 7px 13px;
+      padding: 7px 12px;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       cursor: pointer;
       background: #11261b;
       color: #d1fae5;
@@ -282,6 +289,7 @@
       }
       .brand-title { font-size: 0.9rem; }
       .brand-sub { font-size: 0.75rem; }
+      .group-divider { display: none; }
       .link-row { flex-wrap: wrap; }
     }
   </style>
@@ -311,11 +319,19 @@
 
     <div class="status-line" id="statusLine">Siap memproses foto hingga 500 MB.</div>
 
-    <!-- Panel Resolusi, Aksi & Link Dekat Foto -->
-    <section class="stage-panel" aria-label="Pengaturan Resolusi dan Link">
+    <!-- Panel Resolusi, Format, Aksi & Link Dekat Foto -->
+    <section class="stage-panel" aria-label="Pengaturan Resolusi, Format dan Link">
       <div class="btn-row" id="controlRow">
-        <button type="button" class="active" onclick="setRes(1920, this)">1080p HD</button>
-        <button type="button" onclick="setRes(2560, this)">2K HD</button>
+        <button type="button" class="res-btn active" onclick="setRes(1920, this)">1080p HD</button>
+        <button type="button" class="res-btn" onclick="setRes(2560, this)">2K HD</button>
+
+        <span class="group-divider"></span>
+
+        <button type="button" class="fmt-btn active" onclick="setFormat('image/jpeg', 'jpg', this)">JPG</button>
+        <button type="button" class="fmt-btn" onclick="setFormat('image/png', 'png', this)">PNG</button>
+        <button type="button" class="fmt-btn" onclick="setFormat('image/webp', 'webp', this)">WEBP</button>
+
+        <span class="group-divider"></span>
 
         <button type="button" id="pickBtn" onclick="openFilePicker()">📂 Pilih Foto</button>
         <button type="button" class="btn-go" id="processBtn" onclick="processImage()">⚡ Jadi Link HD</button>
@@ -330,7 +346,7 @@
         />
         <input type="text" id="localLink" readonly placeholder="Link pratinjau muncul di sini..." />
         <button type="button" onclick="copyField('localLink')">Salin Link</button>
-        <input type="text" id="githubLink" readonly placeholder="Link GitHub muncul di sini..." />
+        <input type="text" id="githubLink" readonly placeholder="Link GitHub (.jpg/.png/.webp) muncul di sini..." />
         <button type="button" onclick="copyField('githubLink')">Salin GitHub</button>
       </div>
     </section>
@@ -338,7 +354,7 @@
 
   <!-- 3. BOTTOM FOOTER -->
   <footer class="bottom-bar">
-    DailyGift • Pilih resolusi 1080p HD / 2K HD lalu klik "Jadi Link HD" untuk membuat tautan.
+    DailyGift • Pilih resolusi &amp; format (JPG / PNG / WEBP), lalu klik "Jadi Link HD".
   </footer>
 
 </div>
@@ -357,6 +373,8 @@
 
   let selectedFile = null;
   let maxSidePx = 1920;
+  let outputMime = 'image/jpeg';
+  let outputExt = 'jpg';
   let resultUrl = null;
   let resultFileName = 'foto-hd.jpg';
 
@@ -370,13 +388,19 @@
   }
 
   function setRes(px, btn) {
-    document.querySelectorAll('#controlRow button').forEach(b => {
-      if (b.textContent === '1080p HD' || b.textContent === '2K HD') {
-        b.classList.remove('active');
-      }
-    });
+    document.querySelectorAll('.res-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     maxSidePx = px;
+  }
+
+  function setFormat(mime, ext, btn) {
+    document.querySelectorAll('.fmt-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    outputMime = mime;
+    outputExt = ext;
+    if (selectedFile) {
+      setStatus(`Format diubah ke ${ext.toUpperCase()} — klik "Jadi Link HD" untuk memperbarui.`, '');
+    }
   }
 
   frameBox.addEventListener('click', openFilePicker);
@@ -444,7 +468,7 @@
       return;
     }
 
-    setStatus('Memproses foto ke kualitas HD...', '');
+    setStatus(`Memproses foto ke ${outputExt.toUpperCase()} HD...`, '');
 
     try {
       const tempUrl = URL.createObjectURL(selectedFile);
@@ -474,8 +498,13 @@
 
       URL.revokeObjectURL(tempUrl);
 
+      const quality = outputMime === 'image/png' ? undefined : 0.92;
       const blob = await new Promise((resolve, reject) =>
-        canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Gagal membuat file hasil.'))), 'image/jpeg', 0.92)
+        canvas.toBlob(
+          (b) => (b ? resolve(b) : reject(new Error('Gagal membuat file hasil.'))),
+          outputMime,
+          quality
+        )
       );
 
       if (resultUrl) {
@@ -487,7 +516,7 @@
         .replace(/\.[^/.]+$/, '')
         .replace(/[^a-zA-Z0-9-_]/g, '-')
         .toLowerCase();
-      resultFileName = `${clean || 'foto'}-hd.jpg`;
+      resultFileName = `${clean || 'foto'}-hd.${outputExt}`;
 
       placeholderBox.style.display = 'none';
       previewImg.src = resultUrl;
@@ -503,7 +532,7 @@
       downloadBtn.disabled = false;
 
       const kb = (blob.size / 1024).toFixed(1);
-      setStatus(`Selesai! HD ${outW}x${outH}px (${kb} KB).`, 'ok');
+      setStatus(`Selesai! ${outputExt.toUpperCase()} HD ${outW}x${outH}px (${kb} KB).`, 'ok');
     } catch (err) {
       setStatus(err.message || 'Gagal memproses gambar.', 'err');
     }
