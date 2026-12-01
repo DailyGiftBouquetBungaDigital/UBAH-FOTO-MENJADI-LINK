@@ -164,7 +164,7 @@
       font-weight: 600;
       color: #a7f3d0;
       text-align: center;
-      max-width: 760px;
+      max-width: 820px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -176,7 +176,7 @@
     /* Panel Kontrol & Link Tepat di Bawah Foto */
     .stage-panel {
       width: 100%;
-      max-width: 920px;
+      max-width: 980px;
       background: rgba(8, 20, 14, 0.88);
       border: 1px solid #1b4b2f;
       border-radius: 14px;
@@ -266,6 +266,14 @@
       border-color: #34d399;
     }
 
+    input[type="text"].link-valid {
+      border-color: #10b981;
+    }
+
+    input[type="text"].link-invalid {
+      border-color: #f87171;
+    }
+
     /* --- BOTTOM FOOTER --- */
     .bottom-bar {
       width: 100%;
@@ -317,7 +325,7 @@
       <input type="file" id="fileInput" accept="image/*" />
     </div>
 
-    <div class="status-line" id="statusLine">Siap memproses foto hingga 500 MB (output wajib https://).</div>
+    <div class="status-line" id="statusLine">Wajib awalan https:// &amp; akhiran .jpg / .png / .webp agar diterima web DailyGift.</div>
 
     <!-- Panel Resolusi, Format, Aksi & Link Dekat Foto -->
     <section class="stage-panel" aria-label="Pengaturan Resolusi, Format dan Link">
@@ -341,29 +349,26 @@
       <div class="link-row">
         <input
           type="text"
-          id="cdnBase"
+          id="basePrefix"
           value="https://cdn.phototourl.com/anon/"
-          placeholder="Base CDN (https://...): https://cdn.phototourl.com/anon/"
+          oninput="refreshLinks()"
+          placeholder="Base URL https://..."
         />
         <input
           type="text"
-          id="cdnLink"
-          placeholder="https://cdn.phototourl.com/anon/2026-12-01-....jpg"
+          id="finalLink"
+          oninput="validateInput('finalLink')"
+          placeholder="https://.../2026-12-01-....jpg (.jpg/.png/.webp)"
         />
-        <button type="button" onclick="copyField('cdnLink')">Salin Link</button>
-        <input
-          type="text"
-          id="githubLink"
-          placeholder="https://itsramor.github.io/<repo>/assets/..."
-        />
-        <button type="button" onclick="copyField('githubLink')">Salin GitHub</button>
+        <button type="button" onclick="copyField('finalLink')">Salin Link</button>
+        <button type="button" onclick="openField('finalLink')">🔗 Cek Link</button>
       </div>
     </section>
   </main>
 
   <!-- 3. BOTTOM FOOTER -->
   <footer class="bottom-bar">
-    DailyGift • Semua link otomatis berawalan <strong>https://</strong> &amp; berekstensi <strong>.jpg / .png / .webp</strong>.
+    DailyGift • Unduh file hasil lalu host/upload file-nya ke URL tujuan agar link <strong>https://...(.jpg/.png/.webp)</strong> tidak 404.
   </footer>
 
 </div>
@@ -376,9 +381,8 @@
   const previewImg = document.getElementById('previewImg');
   const statusLine = document.getElementById('statusLine');
   const downloadBtn = document.getElementById('downloadBtn');
-  const cdnBase = document.getElementById('cdnBase');
-  const cdnLink = document.getElementById('cdnLink');
-  const githubLink = document.getElementById('githubLink');
+  const basePrefix = document.getElementById('basePrefix');
+  const finalLink = document.getElementById('finalLink');
 
   let selectedFile = null;
   let maxSidePx = 1920;
@@ -387,12 +391,50 @@
   let resultUrl = null;
   let resultFileName = '2026-12-01-foto.jpg';
 
-  function ensureHttps(urlStr) {
-    const trimmed = (urlStr || '').trim();
-    if (!trimmed) return '';
-    if (/^https:\/\//i.test(trimmed)) return trimmed;
-    if (/^http:\/\//i.test(trimmed)) return trimmed.replace(/^http:\/\//i, 'https://');
-    return 'https://' + trimmed.replace(/^\/+/, '');
+  function enforceHttpsAndExt(rawUrl, preferredExt) {
+    let val = (rawUrl || '').trim();
+    if (!val) return '';
+
+    if (/^http:\/\//i.test(val)) {
+      val = val.replace(/^http:\/\//i, 'https://');
+    } else if (!/^https:\/\//i.test(val)) {
+      val = 'https://' + val.replace(/^\/+/, '');
+    }
+
+    // Pisahkan query/hash bila ada, lalu pastikan berakhiran .jpg, .png, atau .webp
+    const cleanPart = val.split(/[?#]/)[0];
+    if (!/\.(jpg|jpeg|png|webp)$/i.test(cleanPart)) {
+      const extToUse = (preferredExt || outputExt || 'jpg').toLowerCase();
+      val = cleanPart.replace(/\.[^/.]+$/, '') + '.' + extToUse;
+    } else if (/\.jpeg$/i.test(cleanPart)) {
+      val = cleanPart.replace(/\.jpeg$/i, '.jpg');
+    }
+
+    return val;
+  }
+
+  function isValidDailyGiftLink(urlStr) {
+    const u = (urlStr || '').trim();
+    return /^https:\/\/[^\s]+\.(jpg|png|webp)(\?[^\s#]*)?(#[^\s]*)?$/i.test(u);
+  }
+
+  function validateInput(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (!el.value.trim()) {
+      el.classList.remove('link-valid', 'link-invalid');
+      return;
+    }
+    const fixed = enforceHttpsAndExt(el.value, outputExt);
+    if (fixed !== el.value) el.value = fixed;
+
+    if (isValidDailyGiftLink(el.value)) {
+      el.classList.add('link-valid');
+      el.classList.remove('link-invalid');
+    } else {
+      el.classList.add('link-invalid');
+      el.classList.remove('link-valid');
+    }
   }
 
   function makeCdnFileName(ext) {
@@ -404,6 +446,26 @@
       ? crypto.randomUUID()
       : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}`;
     return `${yyyy}-${mm}-${dd}-${uuid}.${ext}`;
+  }
+
+  function refreshLinks() {
+    if (!selectedFile && !resultUrl) {
+      validateInput('finalLink');
+      return;
+    }
+    const currentBaseRaw = (basePrefix.value || 'https://cdn.phototourl.com/anon/').trim();
+    let cleanBase = currentBaseRaw;
+    if (/^http:\/\//i.test(cleanBase)) {
+      cleanBase = cleanBase.replace(/^http:\/\//i, 'https://');
+    } else if (!/^https:\/\//i.test(cleanBase)) {
+      cleanBase = 'https://' + cleanBase.replace(/^\/+/, '');
+    }
+    if (!cleanBase.endsWith('/')) cleanBase += '/';
+
+    const baseName = resultFileName.replace(/\.[^/.]+$/, '');
+    resultFileName = `${baseName}.${outputExt}`;
+    finalLink.value = enforceHttpsAndExt(`${cleanBase}${resultFileName}`, outputExt);
+    validateInput('finalLink');
   }
 
   function setStatus(msg, type = '') {
@@ -462,8 +524,8 @@
       URL.revokeObjectURL(resultUrl);
       resultUrl = null;
     }
-    cdnLink.value = '';
-    githubLink.value = '';
+    finalLink.value = '';
+    finalLink.classList.remove('link-valid', 'link-invalid');
     downloadBtn.disabled = true;
   }
 
@@ -547,16 +609,11 @@
       previewImg.style.display = 'block';
       frameBox.classList.add('has-image');
 
-      const cleanBase = ensureHttps(cdnBase.value || 'https://cdn.phototourl.com/anon/');
-      const normalizedBase = cleanBase.endsWith('/') ? cleanBase : cleanBase + '/';
-
-      cdnLink.value = ensureHttps(`${normalizedBase}${resultFileName}`);
-      githubLink.value = ensureHttps(`https://itsramor.github.io/dailygift/assets/${resultFileName}`);
-
+      refreshLinks();
       downloadBtn.disabled = false;
 
       const kb = (blob.size / 1024).toFixed(1);
-      setStatus(`Selesai! ${outW}x${outH}px (${kb} KB) • ${resultFileName}`, 'ok');
+      setStatus(`Selesai! ${outW}x${outH}px (${kb} KB) • Unduh & host file ${resultFileName} agar bisa dibuka di web.`, 'ok');
     } catch (err) {
       setStatus(err.message || 'Gagal memproses gambar.', 'err');
     }
@@ -572,12 +629,40 @@
 
   function copyField(id) {
     const el = document.getElementById(id);
-    if (!el.value) return;
-    const fixedUrl = ensureHttps(el.value);
+    if (!el || !el.value.trim()) {
+      setStatus('Belum ada link untuk disalin.', 'err');
+      return;
+    }
+    const fixedUrl = enforceHttpsAndExt(el.value, outputExt);
     el.value = fixedUrl;
+    validateInput(id);
+
+    if (!isValidDailyGiftLink(fixedUrl)) {
+      setStatus('Link harus diawali https:// dan berakhiran .jpg, .png, atau .webp!', 'err');
+      return;
+    }
+
     el.select();
     navigator.clipboard?.writeText(fixedUrl).catch(() => document.execCommand('copy'));
-    setStatus(`Disalin (https://): ${fixedUrl}`, 'ok');
+    setStatus(`Link valid disalin: ${fixedUrl}`, 'ok');
+  }
+
+  function openField(id) {
+    const el = document.getElementById(id);
+    if (!el || !el.value.trim()) {
+      setStatus('Belum ada link untuk dicek.', 'err');
+      return;
+    }
+    const fixedUrl = enforceHttpsAndExt(el.value, outputExt);
+    el.value = fixedUrl;
+    validateInput(id);
+
+    if (!isValidDailyGiftLink(fixedUrl)) {
+      setStatus('Format link belum valid (wajib https:// dan .jpg / .png / .webp).', 'err');
+      return;
+    }
+
+    window.open(fixedUrl, '_blank', 'noopener,noreferrer');
   }
 </script>
 
