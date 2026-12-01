@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UBAH POTO JADI LINK by @itsramor ( DailyGift)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #050a07;
+      color: #ecfdf5;
+    }
+
+    /* Full Screen Locked Layout (100vw x 100vh) */
+    #app-container {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #103622 0%, #091a11 55%, #040806 100%);
+    }
+
+    /* --- TOP BAR --- */
+    .top-bar {
+      width: 100%;
+      flex-shrink: 0;
+      background: rgba(8, 18, 13, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 2px solid #14532d;
+      z-index: 10;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: #34d399;
+      text-shadow: 0 0 12px rgba(52, 211, 153, 0.3);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #a7f3d0;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .max-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #04130b;
+      background: #10b981;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* --- MAIN FULL-SCREEN STAGE --- */
+    .main-stage {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    /* Bingkai Foto Lurus Simetris ke Depan (Anti Gepeng / Penyol) */
+    .frame-box {
+      width: 310px;
+      height: 310px;
+      max-width: 78vw;
+      max-height: 46vh;
+      background: rgba(11, 26, 18, 0.85);
+      border: 2px dashed #22c55e;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.65), 0 0 24px rgba(16, 185, 129, 0.16);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .frame-box:hover,
+    .frame-box.dragover {
+      transform: scale(1.02);
+      border-color: #6ee7b7;
+    }
+
+    .frame-box.has-image {
+      border-style: solid;
+      border-color: #34d399;
+      background: #040906;
+    }
+
+    .frame-box.ratio-1-1 { width: 310px; height: 310px; }
+    .frame-box.ratio-4-3 { width: 360px; height: 270px; }
+    .frame-box.ratio-16-9 { width: 400px; height: 225px; }
+    .frame-box.ratio-9-16 { width: 220px; height: 390px; }
+
+    .frame-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain; /* Rasio asli terjaga: tidak gepeng, tidak penyol, lurus ke depan */
+      display: none;
+    }
+
+    .placeholder-box {
+      text-align: center;
+      padding: 16px;
+      pointer-events: none;
+    }
+
+    .placeholder-box .icon {
+      font-size: 36px;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .placeholder-box strong {
+      display: block;
+      font-size: 0.92rem;
+      color: #ecfdf5;
+      margin-bottom: 4px;
+    }
+
+    .placeholder-box span {
+      display: block;
+      font-size: 0.78rem;
+      color: #86efac;
+      line-height: 1.35;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .status-line {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #a7f3d0;
+      text-align: center;
+      max-width: 680px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-line.ok { color: #34d399; }
+    .status-line.err { color: #f87171; }
+
+    /* --- BOTTOM CONTROLS BAR --- */
+    .bottom-bar {
+      width: 100%;
+      flex-shrink: 0;
+      background: rgba(8, 18, 13, 0.94);
+      backdrop-filter: blur(8px);
+      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      border-top: 2px solid #14532d;
+      z-index: 10;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      max-width: 920px;
+    }
+
+    button {
+      border: 1px solid #1e462e;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+      background: #11261b;
+      color: #d1fae5;
+      transition: all 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: #173626;
+      border-color: #34d399;
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.active {
+      background: #059669;
+      color: #ffffff;
+      border-color: #34d399;
+    }
+
+    button.btn-go {
+      background: #10b981;
+      color: #03150c;
+      border-color: #6ee7b7;
+      font-weight: 800;
+    }
+
+    button.btn-go:hover:not(:disabled) {
+      background: #34d399;
+    }
+
+    .link-row {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+      max-width: 920px;
+      align-items: center;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 160px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid #1e462e;
+      background: #060e0a;
+      color: #ecfdf5;
+      font-size: 0.78rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: #34d399;
+    }
+
+    @media (max-width: 640px) {
+      .top-bar {
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 8px 12px;
+        gap: 6px;
+      }
+      .brand-title { font-size: 0.9rem; }
+      .brand-sub { font-size: 0.75rem; }
+      .link-row { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="app-container">
+
+  <!-- 1. TOP BAR -->
+  <header class="top-bar">
+    <div class="brand-title">UBAH POTO JADI LINK</div>
+    <div class="brand-sub">by @itsramor ( DailyGift)</div>
+    <div class="max-badge">MAX 500 MB • HD</div>
+  </header>
+
+  <!-- 2. FULL SCREEN MAIN STAGE -->
+  <main class="main-stage">
+    <div class="frame-box ratio-1-1" id="frameBox" title="Klik atau seret foto ke sini">
+      <div class="placeholder-box" id="placeholderBox">
+        <span class="icon">🖼️</span>
+        <strong>Klik / Seret Foto ke Sini</strong>
+        <span>Maksimal 500 MB • Lurus Simetris • Anti Gepeng</span>
+      </div>
+      <img id="previewImg" alt="Pratinjau Foto HD Simetris" />
+      <input type="file" id="fileInput" accept="image/*" />
+    </div>
+    <div class="status-line" id="statusLine">Siap memproses foto hingga 500 MB.</div>
+  </main>
+
+  <!-- 3. BOTTOM CONTROLS -->
+  <footer class="bottom-bar">
+    <div class="btn-row" id="ratioRow">
+      <button type="button" class="active" onclick="setRatio('1-1', this)">1:1 Simetris</button>
+      <button type="button" onclick="setRatio('4-3', this)">4:3 Lurus</button>
+      <button type="button" onclick="setRatio('16-9', this)">16:9 Lebar</button>
+      <button type="button" onclick="setRatio('9-16', this)">9:16 Tegak</button>
+
+      <button type="button" class="active" onclick="setRes(1920, this)">1080p HD</button>
+      <button type="button" onclick="setRes(2560, this)">2K HD</button>
+      <button type="button" onclick="setRes(3840, this)">4K HD</button>
+
+      <button type="button" onclick="fileInput.click()">📂 Pilih Foto</button>
+      <button type="button" class="btn-go" onclick="processImage()">⚡ Jadi Link HD</button>
+      <button type="button" id="downloadBtn" onclick="downloadImage()" disabled>⬇️ Unduh</button>
+    </div>
+
+    <div class="link-row">
+      <input
+        type="text"
+        id="githubBase"
+        placeholder="Base URL GitHub (opsional): https://itsramor.github.io/dailygift/assets/"
+      />
+      <input type="text" id="localLink" readonly placeholder="Link pratinjau muncul di sini..." />
+      <button type="button" onclick="copyField('localLink')">Salin Link</button>
+      <input type="text" id="githubLink" readonly placeholder="Link GitHub muncul di sini..." />
+      <button type="button" onclick="copyField('githubLink')">Salin GitHub</button>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  const MAX_BYTES = 500 * 1024 * 1024; // 500 MB
+  const frameBox = document.getElementById('frameBox');
+  const fileInput = document.getElementById('fileInput');
+  const placeholderBox = document.getElementById('placeholderBox');
+  const previewImg = document.getElementById('previewImg');
+  const statusLine = document.getElementById('statusLine');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const githubBase = document.getElementById('githubBase');
+  const localLink = document.getElementById('localLink');
+  const githubLink = document.getElementById('githubLink');
+
+  let selectedFile = null;
+  let maxSidePx = 1920;
+  let resultUrl = null;
+  let resultFileName = 'foto-hd.jpg';
+
+  function setStatus(msg, type = '') {
+    statusLine.textContent = msg;
+    statusLine.className = 'status-line ' + type;
+  }
+
+  function setRatio(ratio, btn) {
+    document.querySelectorAll('#ratioRow button').forEach(b => {
+      if (b.textContent.includes(':')) b.classList.remove('active');
+    });
+    btn.classList.add('active');
+    const hasImg = frameBox.classList.contains('has-image');
+    frameBox.className = 'frame-box ratio-' + ratio + (hasImg ? ' has-image' : '');
+  }
+
+  function setRes(px, btn) {
+    document.querySelectorAll('#ratioRow button').forEach(b => {
+      if (b.textContent.includes('HD')) b.classList.remove('active');
+    });
+    btn.classList.add('active');
+    maxSidePx = px;
+  }
+
+  frameBox.addEventListener('click', () => fileInput.click());
+
+  frameBox.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    frameBox.classList.add('dragover');
+  });
+
+  frameBox.addEventListener('dragleave', () => {
+    frameBox.classList.remove('dragover');
+  });
+
+  frameBox.addEventListener('drop', (e) => {
+    e.preventDefault();
+    frameBox.classList.remove('dragover');
+    if (e.dataTransfer.files.length > 0) {
+      onFilePicked(e.dataTransfer.files[0]);
+    }
+  });
+
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) {
+      onFilePicked(e.target.files[0]);
+    }
+  });
+
+  function onFilePicked(file) {
+    if (!file.type.startsWith('image/')) {
+      setStatus('File harus berupa gambar (JPG, PNG, WEBP).', 'err');
+      return;
+    }
+    if (file.size > MAX_BYTES) {
+      setStatus('Ukuran file melebihi batas maksimal 500 MB.', 'err');
+      return;
+    }
+    selectedFile = file;
+    const mb = (file.size / (1024 * 1024)).toFixed(2);
+    setStatus(`Terpilih: ${file.name} (${mb} MB) — klik "Jadi Link HD".`, 'ok');
+  }
+
+  async function processImage() {
+    if (!selectedFile) {
+      setStatus('Pilih foto terlebih dahulu!', 'err');
+      return;
+    }
+
+    setStatus('Memproses foto HD agar lurus simetris...', '');
+
+    try {
+      const tempUrl = URL.createObjectURL(selectedFile);
+      const img = new Image();
+
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = () => reject(new Error('Gagal memuat gambar.'));
+        img.src = tempUrl;
+      });
+
+      const origW = img.naturalWidth || img.width;
+      const origH = img.naturalHeight || img.height;
+      const scale = Math.min(1, maxSidePx / Math.max(origW, origH));
+
+      const outW = Math.max(1, Math.round(origW * scale));
+      const outH = Math.max(1, Math.round(origH * scale));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = outW;
+      canvas.height = outH;
+
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, outW, outH);
+
+      URL.revokeObjectURL(tempUrl);
+
+      const blob = await new Promise((resolve) =>
+        canvas.toBlob(resolve, 'image/jpeg', 0.92)
+      );
+
+      if (resultUrl) {
+        URL.revokeObjectURL(resultUrl);
+      }
+
+      resultUrl = URL.createObjectURL(blob);
+      const clean = selectedFile.name
+        .replace(/\.[^/.]+$/, '')
+        .replace(/[^a-zA-Z0-9-_]/g, '-')
+        .toLowerCase();
+      resultFileName = `${clean || 'foto'}-hd.jpg`;
+
+      placeholderBox.style.display = 'none';
+      previewImg.src = resultUrl;
+      previewImg.style.display = 'block';
+      frameBox.classList.add('has-image');
+
+      localLink.value = resultUrl;
+      const base = githubBase.value.trim();
+      githubLink.value = base
+        ? `${base.endsWith('/') ? base : base + '/'}${resultFileName}`
+        : `https://itsramor.github.io/<nama-repo>/assets/${resultFileName}`;
+
+      downloadBtn.disabled = false;
+
+      const kb = (blob.size / 1024).toFixed(1);
+      setStatus(`Selesai! HD ${outW}x${outH}px (${kb} KB) • Lurus & Simetris.`, 'ok');
+    } catch (err) {
+      setStatus(err.message || 'Gagal memproses gambar.', 'err');
+    }
+  }
+
+  function downloadImage() {
+    if (!resultUrl) return;
+    const a = document.createElement('a');
+    a.href = resultUrl;
+    a.download = resultFileName;
+    a.click();
+  }
+
+  function copyField(id) {
+    const el = document.getElementById(id);
+    if (!el.value) return;
+    el.select();
+    navigator.clipboard?.writeText(el.value).catch(() => document.execCommand('copy'));
+    setStatus('Link berhasil disalin!', 'ok');
+  }
+</script>
+
+</body>
+</html>
