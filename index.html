@@ -14,22 +14,19 @@
 
     body, html {
       width: 100%;
-      height: 100%;
-      overflow: hidden;
+      min-height: 100dvh;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       background-color: #050a07;
       color: #ecfdf5;
     }
 
-    /* Full Screen Locked Layout (100vw x 100vh) */
     #app-container {
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
       position: relative;
-      overflow: hidden;
       background: radial-gradient(circle at center, #103622 0%, #091a11 55%, #040806 100%);
     }
 
@@ -39,26 +36,26 @@
       flex-shrink: 0;
       background: rgba(8, 18, 13, 0.92);
       backdrop-filter: blur(8px);
-      padding: 10px 20px;
+      padding: 8px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       border-bottom: 2px solid #14532d;
       z-index: 10;
     }
 
     .brand-title {
-      font-size: 1rem;
+      font-size: 0.92rem;
       font-weight: 800;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.6px;
       color: #34d399;
       text-shadow: 0 0 12px rgba(52, 211, 153, 0.3);
       white-space: nowrap;
     }
 
     .brand-sub {
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 600;
       color: #a7f3d0;
       text-align: center;
@@ -66,51 +63,49 @@
     }
 
     .max-badge {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: #04130b;
       background: #10b981;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
       white-space: nowrap;
     }
 
-    /* --- MAIN FULL-SCREEN STAGE --- */
+    /* --- MAIN STAGE (DIDEKATKAN KE ATAS) --- */
     .main-stage {
       flex: 1;
       width: 100%;
-      height: 100%;
-      position: relative;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
       align-items: center;
-      padding: 16px;
-      overflow: hidden;
+      padding: 12px 12px 18px;
+      gap: 8px;
     }
 
     /* Bingkai Foto Proporsional (Anti Gepeng / Penyol) */
     .frame-box {
-      width: 340px;
-      height: 280px;
-      max-width: 82vw;
-      max-height: 48vh;
+      width: 320px;
+      height: 195px;
+      max-width: 90vw;
       background: rgba(11, 26, 18, 0.85);
       border: 2px dashed #22c55e;
-      border-radius: 18px;
+      border-radius: 16px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       overflow: hidden;
       cursor: pointer;
-      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.65), 0 0 24px rgba(16, 185, 129, 0.16);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6), 0 0 20px rgba(16, 185, 129, 0.15);
       transition: transform 0.2s ease, border-color 0.2s ease;
+      flex-shrink: 0;
     }
 
     .frame-box:hover,
     .frame-box.dragover {
-      transform: scale(1.02);
+      transform: scale(1.015);
       border-color: #6ee7b7;
     }
 
@@ -129,28 +124,28 @@
 
     .placeholder-box {
       text-align: center;
-      padding: 16px;
+      padding: 12px;
       pointer-events: none;
     }
 
     .placeholder-box .icon {
-      font-size: 36px;
+      font-size: 30px;
       display: block;
-      margin-bottom: 8px;
+      margin-bottom: 4px;
     }
 
     .placeholder-box strong {
       display: block;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       color: #ecfdf5;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .placeholder-box span {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       color: #86efac;
-      line-height: 1.35;
+      line-height: 1.3;
     }
 
     input[type="file"] {
@@ -158,51 +153,47 @@
     }
 
     .status-line {
-      margin-top: 10px;
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-weight: 600;
       color: #a7f3d0;
       text-align: center;
-      max-width: 680px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      max-width: 780px;
+      line-height: 1.35;
+      word-break: break-word;
     }
 
     .status-line.ok { color: #34d399; }
     .status-line.err { color: #f87171; }
 
-    /* --- BOTTOM CONTROLS BAR --- */
-    .bottom-bar {
+    /* Panel Kontrol & Link Tepat di Bawah Foto */
+    .stage-panel {
       width: 100%;
-      flex-shrink: 0;
-      background: rgba(8, 18, 13, 0.94);
-      backdrop-filter: blur(8px);
-      padding: 10px 16px;
+      max-width: 780px;
+      background: rgba(8, 20, 14, 0.9);
+      border: 1px solid #1b4b2f;
+      border-radius: 14px;
+      padding: 9px 10px;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      align-items: center;
-      border-top: 2px solid #14532d;
-      z-index: 10;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
     }
 
     .btn-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       justify-content: center;
       align-items: center;
       width: 100%;
-      max-width: 920px;
     }
 
     button {
       border: 1px solid #1e462e;
-      padding: 8px 14px;
-      border-radius: 10px;
+      padding: 7px 11px;
+      border-radius: 9px;
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       cursor: pointer;
       background: #11261b;
       color: #d1fae5;
@@ -212,7 +203,6 @@
     button:hover:not(:disabled) {
       background: #173626;
       border-color: #34d399;
-      transform: translateY(-1px);
     }
 
     button:disabled {
@@ -239,21 +229,21 @@
 
     .link-row {
       display: flex;
+      flex-wrap: wrap;
       gap: 6px;
       width: 100%;
-      max-width: 920px;
       align-items: center;
     }
 
     input[type="text"] {
-      flex: 1;
-      min-width: 160px;
+      flex: 1 1 200px;
+      min-width: 0;
       padding: 7px 10px;
-      border-radius: 10px;
+      border-radius: 9px;
       border: 1px solid #1e462e;
       background: #060e0a;
       color: #ecfdf5;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       outline: none;
     }
 
@@ -265,12 +255,20 @@
       .top-bar {
         flex-wrap: wrap;
         justify-content: center;
-        padding: 8px 12px;
-        gap: 6px;
+        padding: 7px 10px;
+        gap: 5px;
       }
-      .brand-title { font-size: 0.9rem; }
-      .brand-sub { font-size: 0.75rem; }
-      .link-row { flex-wrap: wrap; }
+      .brand-title { font-size: 0.85rem; }
+      .brand-sub { font-size: 0.72rem; }
+      .frame-box {
+        width: 100%;
+        max-width: 340px;
+        height: 170px;
+      }
+      button {
+        padding: 6px 9px;
+        font-size: 0.72rem;
+      }
     }
   </style>
 </head>
@@ -285,7 +283,7 @@
     <div class="max-badge">MAX 500 MB • HD</div>
   </header>
 
-  <!-- 2. FULL SCREEN MAIN STAGE -->
+  <!-- 2. MAIN STAGE DIDEKATKAN KE ATAS -->
   <main class="main-stage">
     <div class="frame-box" id="frameBox" title="Klik atau seret foto ke sini">
       <div class="placeholder-box" id="placeholderBox">
@@ -296,26 +294,31 @@
       <img id="previewImg" alt="Pratinjau Foto HD" />
       <input type="file" id="fileInput" accept="image/*" />
     </div>
-    <div class="status-line" id="statusLine">Siap memproses foto hingga 500 MB.</div>
+
+    <div class="status-line" id="statusLine">Siap memproses foto hingga 500 MB (awalan otomatis https://).</div>
+
+    <!-- Panel 1080p HD / 2K HD & Link Tepat di Bawah Foto -->
+    <section class="stage-panel" aria-label="Kontrol Resolusi dan Link">
+      <div class="btn-row" id="controlRow">
+        <button type="button" class="active" onclick="setRes(1920, this)">1080p HD</button>
+        <button type="button" onclick="setRes(2560, this)">2K HD</button>
+        <button type="button" onclick="openFilePicker()">📂 Pilih Foto</button>
+        <button type="button" class="btn-go" onclick="processImage()">⚡ Jadi Link HD</button>
+        <button type="button" id="downloadBtn" onclick="downloadImage()" disabled>⬇️ Unduh</button>
+      </div>
+
+      <div class="link-row">
+        <input
+          type="text"
+          id="linkInput"
+          oninput="normalizeHttpsInput()"
+          placeholder="https:// link foto muncul di sini..."
+        />
+        <button type="button" onclick="copyLink()">Salin Link</button>
+        <button type="button" id="openBtn" onclick="openLink()" disabled>🔗 Buka Foto</button>
+      </div>
+    </section>
   </main>
-
-  <!-- 3. BOTTOM CONTROLS -->
-  <footer class="bottom-bar">
-    <div class="btn-row" id="controlRow">
-      <button type="button" class="active" onclick="setRes(1920, this)">1080p HD</button>
-      <button type="button" onclick="setRes(2560, this)">2K HD</button>
-
-      <button type="button" onclick="openFilePicker()">📂 Pilih Foto</button>
-      <button type="button" class="btn-go" onclick="processImage()">⚡ Jadi Link HD</button>
-      <button type="button" id="downloadBtn" onclick="downloadImage()" disabled>⬇️ Unduh</button>
-    </div>
-
-    <div class="link-row">
-      <input type="text" id="localLink" readonly placeholder="Link pratinjau muncul di sini..." />
-      <button type="button" onclick="copyField('localLink')">Salin Link</button>
-      <button type="button" id="openBtn" onclick="openLink()" disabled>🔗 Buka Foto</button>
-    </div>
-  </footer>
 
 </div>
 
@@ -328,12 +331,32 @@
   const statusLine = document.getElementById('statusLine');
   const downloadBtn = document.getElementById('downloadBtn');
   const openBtn = document.getElementById('openBtn');
-  const localLink = document.getElementById('localLink');
+  const linkInput = document.getElementById('linkInput');
 
   let selectedFile = null;
   let maxSidePx = 1920;
   let resultUrl = null;
   let resultFileName = 'foto-hd.jpg';
+
+  function ensureHttps(val) {
+    const trimmed = (val || '').trim();
+    if (!trimmed) return '';
+    if (/^https:\/\//i.test(trimmed)) return trimmed;
+    if (/^http:\/\//i.test(trimmed)) return trimmed.replace(/^http:\/\//i, 'https://');
+    if (/^blob:/i.test(trimmed)) {
+      return 'https://' + trimmed.replace(/^blob:/i, '');
+    }
+    return 'https://' + trimmed.replace(/^\/+/, '');
+  }
+
+  function normalizeHttpsInput() {
+    if (!linkInput.value.trim()) return;
+    const fixed = ensureHttps(linkInput.value);
+    if (fixed !== linkInput.value) {
+      linkInput.value = fixed;
+    }
+    openBtn.disabled = !linkInput.value.trim().startsWith('https://');
+  }
 
   function setStatus(msg, type = '') {
     statusLine.textContent = msg;
@@ -395,7 +418,7 @@
       URL.revokeObjectURL(resultUrl);
       resultUrl = null;
     }
-    localLink.value = '';
+    linkInput.value = '';
     downloadBtn.disabled = true;
     openBtn.disabled = true;
 
@@ -469,12 +492,12 @@
       previewImg.style.display = 'block';
       frameBox.classList.add('has-image');
 
-      localLink.value = resultUrl;
+      linkInput.value = ensureHttps(resultUrl);
       downloadBtn.disabled = false;
       openBtn.disabled = false;
 
       const kb = (blob.size / 1024).toFixed(1);
-      setStatus(`Selesai! HD ${outW}x${outH}px (${kb} KB) — klik "Buka Foto" atau "Unduh".`, 'ok');
+      setStatus(`Selesai! HD ${outW}x${outH}px (${kb} KB) — foto tetap tampil & bisa dibuka.`, 'ok');
     } catch (err) {
       setStatus(err.message || 'Gagal memproses gambar.', 'err');
     }
@@ -489,16 +512,23 @@
   }
 
   function openLink() {
-    if (!resultUrl) return;
-    window.open(resultUrl, '_blank', 'noopener,noreferrer');
+    if (resultUrl) {
+      window.open(resultUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    const val = ensureHttps(linkInput.value);
+    if (val.startsWith('https://')) {
+      window.open(val, '_blank', 'noopener,noreferrer');
+    }
   }
 
-  function copyField(id) {
-    const el = document.getElementById(id);
-    if (!el || !el.value) return;
-    el.select();
-    navigator.clipboard?.writeText(el.value).catch(() => document.execCommand('copy'));
-    setStatus('Link berhasil disalin!', 'ok');
+  function copyLink() {
+    if (!linkInput.value.trim()) return;
+    const fixed = ensureHttps(linkInput.value);
+    linkInput.value = fixed;
+    linkInput.select();
+    navigator.clipboard?.writeText(fixed).catch(() => document.execCommand('copy'));
+    setStatus('Link berawalan https:// berhasil disalin!', 'ok');
   }
 </script>
 
